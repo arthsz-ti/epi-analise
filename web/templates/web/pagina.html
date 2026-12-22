@@ -1,19 +1,10 @@
-{% load static %}<!doctype html>
-<html lang="pt-BR">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Falta um? Conferência por foto</title>
-  <meta name="description" content="Abra a foto de uma caixa e veja quantos itens tem, quantos faltam e onde.">
-  <link rel="icon" href="{% static 'web/icone.svg' %}" type="image/svg+xml">
-  <link rel="stylesheet" href="{% static 'web/estilo.css' %}">
-  <script type="module" src="{% static 'web/pagina.js' %}"></script>
-</head>
-<body>
+{% extends "web/base.html" %}
+{% load static %}
+{% block cabeca %}<script type="module" src="{% static 'web/pagina.js' %}"></script>{% endblock %}
+{% block conteudo %}
   <header class="topo">
-    <h1>Falta um?</h1>
+    <h1>Conferir por foto</h1>
     <p>Abra a foto de uma caixa. O sistema conta os itens e mostra o lugar que ficou vazio.</p>
-    <a href="{% static 'esteira/index.html' %}">Ver na esteira</a>
   </header>
 
   <main class="bancada">
@@ -50,7 +41,7 @@
         <input type="file" id="arquivo" accept="image/jpeg,image/png,image/webp">
         <span>Abrir minha foto</span>
       </label>
-      <p class="nota">A foto é analisada neste computador e não fica guardada. Funciona melhor com a foto tirada de cima.</p>
+      <p class="nota">A foto é analisada neste computador e não fica guardada{% if historico_ligado %}; só o resultado vai para o histórico{% endif %}. Funciona melhor com a foto tirada de cima.</p>
     </section>
 
     <nav class="exemplos" aria-label="Fotos de exemplo">
@@ -68,5 +59,4 @@
       </ul>
     </nav>
   </main>
-</body>
-</html>
+{% endblock %}

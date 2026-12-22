@@ -4,7 +4,7 @@ from unittest import mock
 
 import numpy as np
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import SimpleTestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
 from PIL import Image
 
 from visao.modelo import ModeloAusente
@@ -26,7 +26,7 @@ def olhar_falso(imagem):
 
 
 @mock.patch("web.analise.modelo.olhar", olhar_falso)
-class EnviarFoto(SimpleTestCase):
+class EnviarFoto(TestCase):
     def test_conta_e_aponta_o_vazio(self):
         resposta = self.client.post("/api/fotos", {"foto": foto()})
         self.assertEqual(resposta.status_code, 200)

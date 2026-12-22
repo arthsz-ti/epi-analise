@@ -1,3 +1,3 @@
 from django.urls import include, path
 
-urlpatterns = [path("", include("web.urls"))]
+urlpatterns = [path("", include("web.urls")), path("", include("historico.urls"))]

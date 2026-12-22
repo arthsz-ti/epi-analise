@@ -8,7 +8,7 @@ Não precisa treinar nada para cada produto: ele procura na foto a coisa que se 
 
 ![Forma com 4 de 6 cupcakes](docs/cupcakes.png)
 
-Tudo roda no próprio computador, sem placa de vídeo, sem chave de API e sem custo. A foto não é guardada.
+Tudo roda no próprio computador, sem placa de vídeo, sem chave de API e sem custo. A foto não é guardada: o [histórico](#histórico) fica só com o resultado.
 
 ## Rodar
 
@@ -18,6 +18,7 @@ Precisa de Python 3.11 ou mais novo.
 python -m venv .venv
 .venv\Scripts\activate          # no Linux ou Mac: source .venv/bin/activate
 pip install -r requirements.txt
+python manage.py migrate         # cria o arquivo do histórico
 python manage.py runserver
 ```
 
@@ -28,6 +29,32 @@ python manage.py baixar_modelo
 ```
 
 Cada foto nova leva uns 6 segundos em um processador de 4 núcleos. Depois disso, mudar a quantidade ou tocar em outro item responde na hora.
+
+## Histórico
+
+Cada foto e cada caixa da esteira vira uma linha em http://127.0.0.1:8000/historico, com totais, filtros e os motivos de rejeição.
+
+![Histórico com totais, lista de caixas e motivos de rejeição](docs/historico.png)
+
+- Corrigir a contagem de uma foto muda a linha dela, sem criar outra. As fotos de exemplo não entram.
+- Se o banco cair, a conferência continua. Só o registro daquela caixa se perde.
+- Para ver o painel cheio, rode `python manage.py historico_demo`. Para tirar as caixas inventadas, use `--apagar`.
+
+### Trocar o banco
+
+Sem configurar nada, o histórico fica em `historico.sqlite3`. Para usar PostgreSQL:
+
+```bash
+pip install "psycopg[binary]"
+export DATABASE_URL=postgres://usuario:senha@servidor:5432/falta_um    # no Windows: set DATABASE_URL=...
+python manage.py migrate
+```
+
+Nenhum código muda, e os testes rodam nos dois bancos a cada envio. Os registros antigos não vão junto sozinhos: use `dumpdata historico` antes de trocar e `loaddata` depois. Todo acesso ao banco passa por `historico/repositorio.py`.
+
+### Antes de colocar na internet
+
+O painel não tem login. Por isso, quando `SECRET_KEY` está definida, o histórico fica desligado: nada é gravado e a página não abre. Coloque um login na frente antes de ligar com `HISTORICO=1`. O que já foi conferido está em [docs/SEGURANCA.md](docs/SEGURANCA.md).
 
 ## Na esteira de produção
 
@@ -100,7 +127,8 @@ curl -F foto=@caixa.jpg -F esperado=6 http://127.0.0.1:8000/api/fotos
     "colunas": 3,
     "itens": [[683.9, 165.8, 867.9, 416.5]],
     "vazios": [[430.1, 380.2, 610.4, 640.0]]
-  }
+  },
+  "no_historico": true
 }
 ```
 
@@ -110,6 +138,8 @@ As listas `itens` e `vazios` foram encurtadas aqui; elas trazem uma caixa por it
 | --- | --- | --- |
 | `POST /api/fotos` | `foto`, e se quiser `esperado`, `x`, `y` | Analisa uma foto nova |
 | `POST /api/fotos/{codigo}/conferencia` | JSON com `esperado`, `x`, `y` | Confere de novo sem reenviar |
+| `POST /api/decisoes` | JSON com `lugares`, `faltam`, `sem_tampa`, `duvidas`, e se quiser `condicao`, `detector` | Grava uma caixa conferida pela esteira |
+| `GET /api/historico` | `periodo` (`hoje`, `7`, `30`, `tudo`), `origem`, `situacao`, `pagina` | Lê totais, motivos e a lista |
 
 `x` e `y` dizem qual item contar, em pixels. Sem `esperado`, a quantidade é deduzida das linhas e colunas. As caixas vêm como `x1, y1, x2, y2`. O `codigo` vale por uma hora.
 
@@ -120,7 +150,7 @@ As listas `itens` e `vazios` foram encurtadas aqui; elas trazem uma caixa por it
 3. **Achar os iguais.** Os objetos são comparados pela aparência, descontando a média da foto. O corte fica onde a semelhança cai de repente.
 4. **Montar a grade.** Linhas e colunas são descobertas de vizinho em vizinho e ajustadas por homografia, o que funciona em foto tirada de lado. Célula sem item é lugar vazio.
 
-O código está em `visao/` (motor, sem Django), `web/` (página e API) e `esteira/` (linha de produção).
+O código está em `visao/` (motor, sem Django), `web/` (página e API), `historico/` (banco e painel) e `esteira/` (linha de produção).
 
 ## Quanto acerta
 
@@ -144,7 +174,7 @@ Quando erra, costuma ser por contar um encaixe vazio como se fosse item, em caix
 
 ```bash
 python manage.py test
-node --test testes/rastreio.test.mjs
+node --test testes/*.test.mjs
 ```
 
 ## Créditos

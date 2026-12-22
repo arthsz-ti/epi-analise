@@ -1,0 +1,76 @@
+{% extends "web/base.html" %}
+{% block titulo %}Histórico | Falta um?{% endblock %}
+{% block conteudo %}
+  <main class="historico">
+    <h1>Histórico</h1>
+
+    <form class="filtros" method="get">
+      <label>Período
+        <select name="periodo">{% for valor, nome in periodos %}<option value="{{ valor }}"{% if valor == filtros.periodo %} selected{% endif %}>{{ nome }}</option>{% endfor %}</select>
+      </label>
+      <label>Origem
+        <select name="origem"><option value="">Todas</option>{% for valor, nome in origens %}<option value="{{ valor }}"{% if valor == filtros.origem %} selected{% endif %}>{{ nome }}</option>{% endfor %}</select>
+      </label>
+      <label>Situação
+        <select name="situacao"><option value="">Todas</option>{% for valor, nome in situacoes %}<option value="{{ valor }}"{% if valor == filtros.situacao %} selected{% endif %}>{{ nome }}</option>{% endfor %}</select>
+      </label>
+      <button>Filtrar</button>
+    </form>
+
+    <section class="totais" aria-label="Totais do período">
+      <a href="{% querystring situacao=None pagina=None %}"{% if not filtros.situacao %} aria-current="true"{% endif %}><strong>{{ totais.total }}</strong> conferidas</a>
+      <a class="aprovada" href="{% querystring situacao='aprovada' pagina=None %}"{% if filtros.situacao == 'aprovada' %} aria-current="true"{% endif %}><strong>{{ totais.aprovada }}</strong> aprovadas</a>
+      <a class="rejeitada" href="{% querystring situacao='rejeitada' pagina=None %}"{% if filtros.situacao == 'rejeitada' %} aria-current="true"{% endif %}><strong>{{ totais.rejeitada }}</strong> rejeitadas ({{ totais.rejeicao_pct }}%)</a>
+      <a class="conferir" href="{% querystring situacao='conferir' pagina=None %}"{% if filtros.situacao == 'conferir' %} aria-current="true"{% endif %}><strong>{{ totais.conferir }}</strong> para conferir</a>
+    </section>
+
+    <div class="colunas">
+      <section class="cartao">
+        <h2>Caixas</h2>
+        {% if lista %}
+        <div class="rolar">
+          <table>
+            <thead><tr><th>Data</th><th>Situação</th><th>Motivo</th><th class="n">Contagem</th><th>Origem</th></tr></thead>
+            <tbody>
+              {% for d in lista %}
+              <tr>
+                <td>{{ d.criada_em|date:"d/m H:i" }}</td>
+                <td><span class="selo {{ d.situacao }}">{{ d.get_situacao_display }}</span></td>
+                <td>{{ d.motivo|capfirst }}</td>
+                <td class="n">{{ d.encontrados }}{% if d.esperado is not None %} de {{ d.esperado }}{% endif %}</td>
+                <td>{{ d.get_origem_display }}{% if d.condicao %}<small>{{ d.condicao }}{% if d.detector %}, {{ d.detector|lower }}{% endif %}</small>{% endif %}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% if lista.paginator.num_pages > 1 %}
+        <nav class="paginas" aria-label="Páginas">
+          {% if lista.has_previous %}<a href="{% querystring pagina=lista.previous_page_number %}">Mais novas</a>{% endif %}
+          <span>Página {{ lista.number }} de {{ lista.paginator.num_pages }}</span>
+          {% if lista.has_next %}<a href="{% querystring pagina=lista.next_page_number %}">Mais antigas</a>{% endif %}
+        </nav>
+        {% endif %}
+        {% else %}
+        <p>Nenhuma caixa com esses filtros. <a href="{% url 'pagina' %}">Confira uma foto</a> ou mude o período.</p>
+        {% endif %}
+      </section>
+
+      <section class="cartao">
+        <h2>Por que não passaram</h2>
+        {% if motivos %}
+        <ul class="motivos">
+          {% for m in motivos %}
+          <li class="{{ m.situacao }}">
+            <span>{{ m.motivo|capfirst }}</span><b>{{ m.quantos }}</b>
+            <svg viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect width="{{ m.pct }}" height="6"/></svg>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p>Nenhuma rejeição nem dúvida no período.</p>
+        {% endif %}
+      </section>
+    </div>
+  </main>
+{% endblock %}

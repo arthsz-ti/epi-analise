@@ -10,6 +10,13 @@
   <script type="importmap">{ "imports": { "three": "./lib/three.module.js" } }</script>
 </head>
 <body>
+  <!-- só aparece quando a página é aberta pelo servidor, que é quem tem as outras telas -->
+  <header class="barra" id="barra" hidden>
+    <div>
+      <a class="marca" href="/">Falta um?</a>
+      <nav aria-label="Principal"><a href="/">Foto</a><a href="index.html" aria-current="page">Esteira</a><a href="/historico">Histórico</a><a href="/ajuda">Ajuda</a></nav>
+    </div>
+  </header>
   <header class="topo">
     <h1>Falta um? <span>na esteira</span></h1>
     <p>Toque numa garrafa antes da câmera para tirar a tampa. Toque de novo para tirar a garrafa.</p>
