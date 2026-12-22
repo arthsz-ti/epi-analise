@@ -96,7 +96,8 @@ class Exemplos(SimpleTestCase):
         self.assertEqual(resposta.status_code, 404)
 
     def test_corpo_invalido(self):
-        for corpo in ("[1]", "{", '{"x": 1}', '{"esperado": [1]}'):
+        gigante = '{"esperado": 1' + "0" * 400 + "}"
+        for corpo in ("[1]", "{", '{"x": 1}', '{"esperado": [1]}', gigante, "[" * 100_000):
             with self.subTest(corpo):
                 resposta = self.client.post("/api/fotos/ovos/conferencia", corpo, content_type="application/json")
                 self.assertEqual(resposta.status_code, 400)

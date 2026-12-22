@@ -30,7 +30,7 @@ def ler_opcoes(dados):
             return None
         try:
             valor = float(valor)
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             raise PedidoInvalido(f"O campo {nome} precisa ser um número.") from None
         if not math.isfinite(valor):
             raise PedidoInvalido(f"O campo {nome} precisa ser um número.")
@@ -89,7 +89,7 @@ def conferir_de_novo(pedido, codigo):
         if not isinstance(dados, dict):
             raise PedidoInvalido("Envie um objeto JSON.")
         opcoes = ler_opcoes(dados)
-    except (ValueError, UnicodeDecodeError):
+    except (ValueError, UnicodeDecodeError, RecursionError):
         return erro("O corpo do pedido não é um JSON válido.", 400)
     except PedidoInvalido as problema:
         return erro(str(problema), 400)
