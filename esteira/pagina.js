@@ -282,7 +282,7 @@ function desenharCamera(objetos) {
     if (!o.classe) continue;
     p.fillStyle = CORES[o.classe];
     p.fillRect(x1, y1, 50, 26);
-    p.fillStyle = o.classe === 2 ? "#0f172a" : "#fff";
+    p.fillStyle = o.classe === 2 ? "#141a3d" : "#fff";
     p.font = '700 22px "Barlow Condensed", sans-serif';
     p.fillText(`${Math.round(o.nota * 100)}%`, x1 + 6, y1 + 3);
   }
@@ -292,7 +292,7 @@ function desenharCamera(objetos) {
     const [x1, , , y2] = t.caixa.map((v) => v * k);
     p.fillStyle = "#fff";
     p.fillRect(x1, y2 + 4, 104, 34);
-    p.fillStyle = "#0f172a";
+    p.fillStyle = "#141a3d";
     p.fillText(`Caixa ${t.numero}`, x1 + 8, y2 + 8, 90);
   }
 }
