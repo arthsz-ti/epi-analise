@@ -1,0 +1,8 @@
+[
+  { "codigo": "leite-falta-1", "nome": "Caixa de leite", "credito": "Imagem gerada em 3D para este projeto" },
+  { "codigo": "latas-faltam-2", "nome": "Engradado de latas", "credito": "Imagem gerada em 3D para este projeto" },
+  { "codigo": "cupcakes", "nome": "Forma de cupcakes", "esperado": 6, "credito": "Foto: Random McRandomhead, CC BY 2.0, recortada", "link": "https://www.flickr.com/photos/johnjack/4264107233" },
+  { "codigo": "ovos", "nome": "Cartela de ovos", "credito": "Foto: blue velcro, CC BY 2.0", "link": "https://www.flickr.com/photos/blue_velcro/5825603533" },
+  { "codigo": "bagels", "nome": "Assadeira de bagels", "credito": "Foto: benstein, CC BY 2.0", "link": "https://www.flickr.com/photos/88526923@N00/1317485198" },
+  { "codigo": "leite-completa", "nome": "Caixa completa", "credito": "Imagem gerada em 3D para este projeto" }
+]

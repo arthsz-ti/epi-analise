@@ -1,0 +1,101 @@
+# Falta um?
+
+Abra a foto de uma caixa e o sistema conta os itens, compara com o que deveria ter e mostra **onde** está o lugar vazio.
+
+![Caixa de leite com 5 de 6 garrafas e o lugar vazio marcado em vermelho](docs/leite.png)
+
+Não precisa treinar nada para cada produto: ele procura na foto a coisa que se repete. Serve para garrafa, lata, ovo ou cupcake. Se contar a coisa errada, toque no item certo.
+
+![Forma com 4 de 6 cupcakes](docs/cupcakes.png)
+
+Tudo roda no próprio computador, sem placa de vídeo, sem chave de API e sem custo. A foto não é guardada.
+
+## Rodar
+
+Precisa de Python 3.11 ou mais novo.
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate          # no Linux ou Mac: source .venv/bin/activate
+pip install -r requirements.txt
+python manage.py runserver
+```
+
+Abra http://127.0.0.1:8000. Os exemplos já funcionam. Para analisar as suas fotos, baixe o modelo uma vez (155 MB):
+
+```bash
+python manage.py baixar_modelo
+```
+
+Cada foto nova leva uns 6 segundos em um processador de 4 núcleos. Depois disso, mudar a quantidade ou tocar em outro item responde na hora.
+
+## Usar pela API
+
+```bash
+curl -F foto=@caixa.jpg -F esperado=6 http://127.0.0.1:8000/api/fotos
+```
+
+```json
+{
+  "codigo": "9Z_IL4O2SyM1vIncLioDiw",
+  "largura": 1200,
+  "altura": 900,
+  "resultado": {
+    "encontrados": 5,
+    "esperado": 6,
+    "situacao": "falta",
+    "linhas": 2,
+    "colunas": 3,
+    "itens": [[683.9, 165.8, 867.9, 416.5]],
+    "vazios": [[430.1, 380.2, 610.4, 640.0]]
+  }
+}
+```
+
+As listas `itens` e `vazios` foram encurtadas aqui; elas trazem uma caixa por item e por lugar vazio.
+
+| Pedido | Campos | Para quê |
+| --- | --- | --- |
+| `POST /api/fotos` | `foto`, e se quiser `esperado`, `x`, `y` | Analisa uma foto nova |
+| `POST /api/fotos/{codigo}/conferencia` | JSON com `esperado`, `x`, `y` | Confere de novo sem reenviar |
+
+`x` e `y` dizem qual item contar, em pixels. Sem `esperado`, a quantidade é deduzida das linhas e colunas. As caixas vêm como `x1, y1, x2, y2`. O `codigo` vale por uma hora.
+
+## Como funciona
+
+1. **Ver.** O [OWLv2](https://huggingface.co/google/owlv2-base-patch16-ensemble), do Google, dá 3.600 palpites de caixa por foto. Só a metade que olha a imagem é usada, em ONNX.
+2. **Agrupar.** Palpites que concordam viram um objeto. Quanto mais concordam, mais certeza.
+3. **Achar os iguais.** Os objetos são comparados pela aparência, descontando a média da foto. O corte fica onde a semelhança cai de repente.
+4. **Montar a grade.** Linhas e colunas são descobertas de vizinho em vizinho e ajustadas por homografia, o que funciona em foto tirada de lado. Célula sem item é lugar vazio.
+
+O código está em `visao/` (motor, sem Django) e `web/` (página e API).
+
+## Quanto acerta
+
+| Teste | Resultado |
+| --- | --- |
+| 20 caixas em 3D que não foram usadas no ajuste, com 0 a 2 itens faltando | 19 com a contagem e o número de lugares vazios certos |
+| 48 fotos reais variadas do Open Images, que não foram usadas no ajuste | contagem exata em 33%, erro de até 1 em 46% |
+
+A segunda linha é o limite honesto: são fotos de internet com itens empilhados, cortados ou misturados. O sistema foi feito para caixa, cartela e bandeja, com a foto pegando tudo e tirada de cima.
+
+Para repetir a primeira medição (precisa de Node):
+
+```bash
+cd ferramentas/cena && npm install && npx playwright install chromium && npm run medicao
+cd ../.. && python manage.py medir
+```
+
+Quando erra, costuma ser por contar um encaixe vazio como se fosse item, em caixa vista bem de cima.
+
+## Testes
+
+```bash
+python manage.py test
+```
+
+## Créditos
+
+- Modelo: OWLv2, Google, licença Apache 2.0, na [versão ONNX](https://huggingface.co/onnx-community/owlv2-base-patch16-ensemble-ONNX) da onnx-community.
+- Fotos: [cupcakes](https://www.flickr.com/photos/johnjack/4264107233) de Random McRandomhead (recortada), [ovos](https://www.flickr.com/photos/blue_velcro/5825603533) de blue velcro e [bagels](https://www.flickr.com/photos/88526923@N00/1317485198) de benstein, todas [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). As de leite e latas foram geradas em 3D para este projeto.
+- Fonte: Barlow, licença OFL.

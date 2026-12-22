@@ -1,0 +1,22 @@
+[
+  {"nome": "cena-00", "tipo": "leite", "colunas": 3, "linhas": 2, "faltam": [0, 5], "giro": 0.124, "elevacao": 1.246, "semente": 50, "tom": 28, "cor": "#e0a11b"},
+  {"nome": "cena-01", "tipo": "lata", "colunas": 4, "linhas": 3, "faltam": [9], "giro": -0.257, "elevacao": 0.994, "semente": 51, "tom": 18, "cor": "#3a3f45"},
+  {"nome": "cena-02", "tipo": "leite", "colunas": 3, "linhas": 3, "faltam": [], "giro": -0.196, "elevacao": 1.226, "semente": 52, "tom": 35, "cor": "#e0a11b"},
+  {"nome": "cena-03", "tipo": "lata", "colunas": 5, "linhas": 4, "faltam": [5], "giro": 0.187, "elevacao": 1.019, "semente": 53, "tom": 35, "cor": "#2b5fa8"},
+  {"nome": "cena-04", "tipo": "leite", "colunas": 4, "linhas": 2, "faltam": [6, 1], "giro": 0.294, "elevacao": 1.084, "semente": 54, "tom": 35, "cor": "#2e8b57"},
+  {"nome": "cena-05", "tipo": "lata", "colunas": 3, "linhas": 2, "faltam": [0], "giro": -0.14, "elevacao": 0.979, "semente": 55, "tom": 18, "cor": "#3a3f45"},
+  {"nome": "cena-06", "tipo": "leite", "colunas": 4, "linhas": 2, "faltam": [1, 6], "giro": -0.258, "elevacao": 1.144, "semente": 56, "tom": 18, "cor": "#2e8b57"},
+  {"nome": "cena-07", "tipo": "lata", "colunas": 5, "linhas": 4, "faltam": [2, 15], "giro": -0.216, "elevacao": 0.868, "semente": 57, "tom": 35, "cor": "#2e8b57"},
+  {"nome": "cena-08", "tipo": "leite", "colunas": 3, "linhas": 2, "faltam": [], "giro": 0.068, "elevacao": 0.911, "semente": 58, "tom": 28, "cor": "#3a3f45"},
+  {"nome": "cena-09", "tipo": "lata", "colunas": 4, "linhas": 2, "faltam": [], "giro": -0.296, "elevacao": 0.853, "semente": 59, "tom": 35, "cor": "#3a3f45"},
+  {"nome": "cena-10", "tipo": "leite", "colunas": 3, "linhas": 3, "faltam": [7, 8], "giro": -0.236, "elevacao": 1.258, "semente": 60, "tom": 210, "cor": "#2b5fa8"},
+  {"nome": "cena-11", "tipo": "lata", "colunas": 4, "linhas": 2, "faltam": [3], "giro": 0.086, "elevacao": 1.091, "semente": 61, "tom": 35, "cor": "#2e8b57"},
+  {"nome": "cena-12", "tipo": "leite", "colunas": 4, "linhas": 3, "faltam": [5], "giro": 0.198, "elevacao": 1.181, "semente": 62, "tom": 18, "cor": "#c8362f"},
+  {"nome": "cena-13", "tipo": "lata", "colunas": 3, "linhas": 3, "faltam": [6, 2], "giro": 0.134, "elevacao": 1.072, "semente": 63, "tom": 28, "cor": "#3a3f45"},
+  {"nome": "cena-14", "tipo": "leite", "colunas": 4, "linhas": 2, "faltam": [5], "giro": -0.207, "elevacao": 1.137, "semente": 64, "tom": 210, "cor": "#2e8b57"},
+  {"nome": "cena-15", "tipo": "lata", "colunas": 3, "linhas": 2, "faltam": [3], "giro": -0.289, "elevacao": 1.258, "semente": 65, "tom": 35, "cor": "#2b5fa8"},
+  {"nome": "cena-16", "tipo": "leite", "colunas": 4, "linhas": 3, "faltam": [9, 4], "giro": -0.236, "elevacao": 1.029, "semente": 66, "tom": 28, "cor": "#2e8b57"},
+  {"nome": "cena-17", "tipo": "lata", "colunas": 4, "linhas": 2, "faltam": [4], "giro": 0.257, "elevacao": 0.946, "semente": 67, "tom": 18, "cor": "#c8362f"},
+  {"nome": "cena-18", "tipo": "leite", "colunas": 4, "linhas": 3, "faltam": [6], "giro": -0.331, "elevacao": 1.083, "semente": 68, "tom": 28, "cor": "#c8362f"},
+  {"nome": "cena-19", "tipo": "lata", "colunas": 4, "linhas": 2, "faltam": [4], "giro": 0.057, "elevacao": 0.986, "semente": 69, "tom": 210, "cor": "#c8362f"}
+]

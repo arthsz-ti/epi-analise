@@ -1,0 +1,5 @@
+[
+  { "nome": "leite-falta-1", "tipo": "leite", "colunas": 3, "linhas": 2, "faltam": [4], "giro": 0.32, "elevacao": 0.92 },
+  { "nome": "leite-completa", "tipo": "leite", "colunas": 3, "linhas": 2, "giro": -0.25, "elevacao": 0.9, "semente": 5, "cor": "#2b5fa8" },
+  { "nome": "latas-faltam-2", "tipo": "lata", "colunas": 5, "linhas": 4, "faltam": [7, 19], "giro": -0.2, "elevacao": 1.05, "semente": 9, "tom": 32 }
+]

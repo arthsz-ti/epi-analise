@@ -1,0 +1,71 @@
+{% load static %}<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Falta um? Conferência por foto</title>
+  <meta name="description" content="Abra a foto de uma caixa e veja quantos itens tem, quantos faltam e onde.">
+  <link rel="icon" href="{% static 'web/icone.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'web/estilo.css' %}">
+  <script type="module" src="{% static 'web/pagina.js' %}"></script>
+</head>
+<body>
+  <header class="topo">
+    <h1>Falta um?</h1>
+    <p>Abra a foto de uma caixa. O sistema conta os itens e mostra o lugar que ficou vazio.</p>
+  </header>
+
+  <main class="bancada">
+    <section class="foto" aria-label="Foto em conferência">
+      <div class="quadro" id="quadro">
+        <img id="imagem" alt="">
+        <svg id="marcas" aria-hidden="true"></svg>
+        <p class="aviso" id="aviso" role="status" hidden></p>
+      </div>
+      <p class="rodape-foto">
+        <span>Contou a coisa errada? Toque no item certo.</span>
+        <span id="credito"></span>
+      </p>
+    </section>
+
+    <section class="ficha" aria-label="Resultado">
+      <div id="resultado" aria-live="polite">
+        <p class="contagem"><strong id="encontrados">–</strong><span>de</span><strong id="total">–</strong></p>
+        <p class="veredito" id="veredito">Escolha uma foto</p>
+        <p class="detalhe" id="detalhe"></p>
+      </div>
+
+      <div class="esperado">
+        <label for="esperado">Quantos deveria ter</label>
+        <div class="passo">
+          <button type="button" id="menos" aria-label="Um a menos">−</button>
+          <input id="esperado" type="number" inputmode="numeric" min="1" max="999">
+          <button type="button" id="mais" aria-label="Um a mais">+</button>
+        </div>
+      </div>
+      <label class="manter"><input type="checkbox" id="manter"> Usar esse número nas próximas fotos</label>
+
+      <label class="enviar" id="enviar">
+        <input type="file" id="arquivo" accept="image/jpeg,image/png,image/webp">
+        <span>Abrir minha foto</span>
+      </label>
+      <p class="nota">A foto é analisada neste computador e não fica guardada. Funciona melhor com a foto tirada de cima.</p>
+    </section>
+
+    <nav class="exemplos" aria-label="Fotos de exemplo">
+      <h2>Exemplos</h2>
+      <ul>
+        {% for e in exemplos %}
+        <li>
+          <button type="button" data-codigo="{{ e.codigo }}" data-credito="{{ e.credito }}" data-link="{{ e.link|default:'' }}" data-esperado="{{ e.esperado|default:'' }}"
+                  data-imagem="{% static 'web/exemplos/' %}{{ e.codigo }}.jpg">
+            <img src="{% static 'web/exemplos/' %}{{ e.codigo }}.jpg" alt="" loading="lazy">
+            <span>{{ e.nome }}</span>
+          </button>
+        </li>
+        {% endfor %}
+      </ul>
+    </nav>
+  </main>
+</body>
+</html>
