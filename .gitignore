@@ -5,3 +5,4 @@ medicao/
 estaticos/
 node_modules/
 package-lock.json
+historico.sqlite3*

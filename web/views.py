@@ -6,6 +6,7 @@ from django.http import JsonResponse
 from django.shortcuts import render
 from django.views.decorators.http import require_GET, require_POST
 
+from historico import repositorio as historico
 from visao.modelo import ModeloAusente
 
 from . import analise as servico
@@ -49,8 +50,28 @@ def pagina(pedido):
     return render(pedido, "web/pagina.html", {"exemplos": servico.exemplos().values()})
 
 
-# Os dois endereços abaixo não usam cookie nem login, então podem ser chamados
-# de qualquer programa e não precisam de proteção contra CSRF.
+@require_GET
+def ajuda(pedido):
+    return render(pedido, "web/ajuda.html")
+
+
+def responder(codigo, analise, opcoes):
+    resultado = analise.conferir(**opcoes)
+    # os exemplos abrem sozinhos com a página e encheriam o histórico
+    gravada = codigo not in servico.exemplos() and historico.registrar_foto(codigo, resultado)
+    return JsonResponse(
+        {
+            "codigo": codigo,
+            "largura": analise.largura,
+            "altura": analise.altura,
+            "resultado": resultado,
+            "no_historico": gravada,
+        }
+    )
+
+
+# Os endereços abaixo não usam cookie nem login, então podem ser chamados de qualquer programa.
+# Outro site aberto no navegador é barrado em web/seguranca.py.
 
 
 @require_POST
@@ -69,14 +90,7 @@ def enviar_foto(pedido):
         return erro("Há outras fotos na fila. Tente de novo em alguns segundos.", 503)
     except ModeloAusente as problema:
         return erro(str(problema), 503)
-    return JsonResponse(
-        {
-            "codigo": servico.guardar(analise),
-            "largura": analise.largura,
-            "altura": analise.altura,
-            "resultado": analise.conferir(**opcoes),
-        }
-    )
+    return responder(servico.guardar(analise), analise, opcoes)
 
 
 @require_POST
@@ -93,11 +107,4 @@ def conferir_de_novo(pedido, codigo):
         return erro("O corpo do pedido não é um JSON válido.", 400)
     except PedidoInvalido as problema:
         return erro(str(problema), 400)
-    return JsonResponse(
-        {
-            "codigo": codigo,
-            "largura": analise.largura,
-            "altura": analise.altura,
-            "resultado": analise.conferir(**opcoes),
-        }
-    )
+    return responder(codigo, analise, opcoes)

@@ -1,0 +1,27 @@
+{% load static %}<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Falta um? Conferência por foto{% endblock %}</title>
+  <meta name="description" content="Abra a foto de uma caixa e veja quantos itens tem, quantos faltam e onde.">
+  <link rel="icon" href="{% static 'web/icone.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'web/estilo.css' %}">
+  {% block cabeca %}{% endblock %}
+</head>
+<body>
+  <header class="barra">
+    <div>
+      <a class="marca" href="{% url 'pagina' %}">Falta um?</a>
+      <nav aria-label="Principal">
+        {% url 'pagina' as da_foto %}{% url 'historico' as do_historico %}{% url 'ajuda' as da_ajuda %}
+        <a href="{{ da_foto }}"{% if request.path == da_foto %} aria-current="page"{% endif %}>Foto</a>
+        <a href="{% static 'esteira/index.html' %}">Esteira</a>
+        {% if historico_ligado %}<a href="{{ do_historico }}"{% if request.path == do_historico %} aria-current="page"{% endif %}>Histórico</a>{% endif %}
+        <a href="{{ da_ajuda }}"{% if request.path == da_ajuda %} aria-current="page"{% endif %}>Ajuda</a>
+      </nav>
+    </div>
+  </header>
+  {% block conteudo %}{% endblock %}
+</body>
+</html>

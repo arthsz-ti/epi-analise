@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { Mundo, Sensor, prepararRenderizador, lugar, LUGARES, VISAO } from "./mundo.js";
 import { Rastreador, explicar, NOMES } from "./rastreio.js";
+import { comServidor, gravar } from "./historico.js";
 
 const $ = (id) => document.getElementById(id);
 const CORES = ["#ffffff", "#27a35a", "#f0a020", "#e8452a"];
@@ -136,6 +137,10 @@ function contar(real, veredito, numero) {
   rodada.caixas++;
   if (acertou) rodada.acertos++;
   const texto = explicar(veredito);
+  gravar({
+    lugares: LUGARES, faltam: veredito.faltam, sem_tampa: veredito.semTampa, duvidas: veredito.duvidas,
+    condicao: rodada.condicao, detector: rodada.modelo,
+  }).then((aviso) => aviso && anotar("Histórico", aviso));
   etiquetar(real, texto, situacao, errou);
   const nome = numero ? `Caixa ${numero}` : "Sem leitura";
   if (errou) anotar(nome, boa ? `Erro: rejeitou uma caixa boa (${texto.toLowerCase()})` : "Erro: deixou passar uma caixa com defeito", true);
@@ -277,7 +282,7 @@ function desenharCamera(objetos) {
     if (!o.classe) continue;
     p.fillStyle = CORES[o.classe];
     p.fillRect(x1, y1, 50, 26);
-    p.fillStyle = o.classe === 2 ? "#16211f" : "#fff";
+    p.fillStyle = o.classe === 2 ? "#0f172a" : "#fff";
     p.font = '700 22px "Barlow Condensed", sans-serif';
     p.fillText(`${Math.round(o.nota * 100)}%`, x1 + 6, y1 + 3);
   }
@@ -287,7 +292,7 @@ function desenharCamera(objetos) {
     const [x1, , , y2] = t.caixa.map((v) => v * k);
     p.fillStyle = "#fff";
     p.fillRect(x1, y2 + 4, 104, 34);
-    p.fillStyle = "#16211f";
+    p.fillStyle = "#0f172a";
     p.fillText(`Caixa ${t.numero}`, x1 + 8, y2 + 8, 90);
   }
 }
@@ -330,8 +335,8 @@ function desenharCurva(agora) {
   p.clearRect(0, 0, l, a);
   const y = (v) => a - 18 - v * (a - 26);
   p.font = "12px Barlow, sans-serif";
-  p.fillStyle = "#52605c";
-  p.strokeStyle = "#dde4e1";
+  p.fillStyle = "#475569";
+  p.strokeStyle = "#e2e8f0";
   for (const v of [0, 0.5, 1]) {
     p.fillText(`${v * 100}%`, 0, y(v) + 4);
     p.beginPath();
@@ -440,6 +445,8 @@ tela.addEventListener("click", (e) => {
   if (alvo) mundo.mudarLugar(alvo.c, alvo.i, PROXIMO[alvo.c.estados[alvo.i]]);
 });
 tela.addEventListener("pointermove", (e) => $("fabrica").classList.toggle("mira", !!garrafaEm(e)));
+
+$("barra").hidden = !comServidor;
 
 /* começa com a esteira já cheia */
 for (let x = -4.5; x > NASCE; x -= 5) mundo.criarCaixa(x, novosEstados());

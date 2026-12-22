@@ -1,0 +1,40 @@
+{% extends "web/base.html" %}
+{% load static %}
+{% block titulo %}Ajuda | Falta um?{% endblock %}
+{% block conteudo %}
+  <main class="texto">
+    <h1>Ajuda</h1>
+
+    <h2>Conferir uma foto</h2>
+    <ol>
+      <li>Em <a href="{% url 'pagina' %}">Foto</a>, toque em <b>Abrir minha foto</b>. Tire a foto de cima, com a caixa inteira aparecendo.</li>
+      <li>Veja a contagem. Se ele contou a coisa errada, toque no item certo na foto.</li>
+      <li>Confira <b>Quantos deveria ter</b> e corrija se precisar.</li>
+    </ol>
+    <p>Se aparecer um pedido para baixar o modelo, rode <code>python manage.py baixar_modelo</code> uma vez.</p>
+
+    <h2>Usar a esteira</h2>
+    <p>A <a href="{% static 'esteira/index.html' %}">Esteira</a> é uma simulação. Toque numa garrafa antes da câmera para tirar a tampa e toque de novo para tirar a garrafa. Mude a velocidade e a luz para ver quando o detector fica em dúvida.</p>
+
+    {% if historico_ligado %}
+    <h2>Ler o histórico</h2>
+    <p>Cada foto sua e cada caixa da esteira vira uma linha no <a href="{% url 'historico' %}">Histórico</a>. Se você corrigir a contagem de uma foto, a linha dela muda junto. As fotos de exemplo não entram.</p>
+    <dl>
+      <dt class="aprovada">Aprovada</dt><dd>Tem a quantidade certa.</dd>
+      <dt class="rejeitada">Rejeitada</dt><dd>Falta ou sobra item, ou há garrafa sem tampa.</dd>
+      <dt class="conferir">Para conferir</dt><dd>O sistema não teve certeza. Uma pessoa precisa olhar.</dd>
+    </dl>
+    <p>Os totais mudam com o período e a origem. Toque em um total para ver só aquelas caixas na lista.</p>
+    <p>Para ver o painel cheio sem conferir nada, rode <code>python manage.py historico_demo</code>. Para tirar essas caixas inventadas, use <code>python manage.py historico_demo --apagar</code>.</p>
+
+    <h2>Se algo não funcionar</h2>
+    <dl>
+      <dt>O histórico não abre ou fica vazio</dt><dd>Rode <code>python manage.py migrate</code> e confira uma foto sua.</dd>
+      <dt>Quero usar outro banco</dt><dd>Defina <code>DATABASE_URL</code>. O passo a passo está no README, em "Trocar o banco".</dd>
+    </dl>
+    {% endif %}
+
+    <h2>O que fica guardado</h2>
+    <p>A foto nunca é gravada.{% if historico_ligado %} O histórico guarda só a data, a contagem, a decisão e o motivo.{% endif %}</p>
+  </main>
+{% endblock %}
