@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Falta um? na esteira</title>
+  <meta name="claude:search" content="Simulador de inspeção visual numa esteira de produção. Caixas de leite passam por uma câmera, uma rede neural roda no navegador, encontra garrafas faltando ou sem tampa e um braço tira as caixas com defeito. A pessoa pode criar defeitos, mudar a velocidade e a luz e ver quando o sistema erra.">
+  <meta name="description" content="Uma câmera olha a esteira, encontra garrafa faltando ou sem tampa e separa a caixa com defeito. Tudo roda no navegador.">
+  <link rel="stylesheet" href="estilo.css">
+  <script type="importmap">{ "imports": { "three": "./lib/three.module.js" } }</script>
+</head>
+<body>
+  <header class="topo">
+    <h1>Falta um? <span>na esteira</span></h1>
+    <p>Toque numa garrafa antes da câmera para tirar a tampa. Toque de novo para tirar a garrafa.</p>
+  </header>
+
+  <section class="fabrica" id="fabrica" aria-label="Esteira em movimento">
+    <canvas id="linha"></canvas>
+    <div id="etiquetas" aria-hidden="true"></div>
+    <p class="aviso" id="aviso" role="status">Carregando o detector</p>
+    <button type="button" class="pausa" id="pausa" aria-pressed="false">Pausar</button>
+  </section>
+
+  <main>
+    <section class="placar" aria-label="Placar">
+      <p><strong id="n-total">0</strong> conferidas</p>
+      <p class="ok"><strong id="n-aprovada">0</strong> aprovadas</p>
+      <p class="ruim"><strong id="n-rejeitada">0</strong> rejeitadas</p>
+      <p class="talvez"><strong id="n-conferir">0</strong> para conferir</p>
+      <p class="erros"><strong id="n-erros">0</strong> <span id="t-erros">erros</span></p>
+    </section>
+
+    <section class="painel camera">
+      <h2>O que a câmera vê</h2>
+      <canvas id="camera" width="960" height="576" aria-label="Imagem da câmera com as marcações da rede"></canvas>
+      <p class="legenda"><i class="c1"></i> garrafa <i class="c2"></i> sem tampa <i class="c3"></i> vazio <span id="tempo"></span></p>
+    </section>
+
+    <section class="painel ficha">
+      <h2 id="ficha-titulo">Aguardando uma caixa</h2>
+      <ol class="lugares" id="lugares"></ol>
+      <p id="ficha-texto">Cada lugar soma os votos de todos os quadros até a linha de decisão.</p>
+      <h2>Confiança por classe</h2>
+      <canvas id="curva" aria-label="Confiança da rede nos últimos segundos"></canvas>
+    </section>
+
+    <section class="painel ajustes">
+      <h2>Condições</h2>
+      <div class="opcoes" id="cenarios" role="group" aria-label="Condições prontas"></div>
+      <label>Velocidade <output id="v-velocidade"></output><input type="range" id="velocidade" min="1" max="12" step="0.5"></label>
+      <label>Luz <output id="v-luz"></output><input type="range" id="luz" min="5" max="100" step="1"></label>
+      <label>Caixas com defeito <output id="v-defeitos"></output><input type="range" id="defeitos" min="0" max="100" step="5"></label>
+      <h2>Detector</h2>
+      <div class="opcoes" id="modelos" role="group" aria-label="Tamanho do detector"></div>
+    </section>
+
+    <section class="painel eventos">
+      <h2>Acontecimentos</h2>
+      <ol id="eventos"></ol>
+    </section>
+
+    <section class="painel rodadas">
+      <h2>Comparação desta visita</h2>
+      <table>
+        <thead><tr><th>Condição</th><th>Detector</th><th>Caixas</th><th>Acertos</th></tr></thead>
+        <tbody id="rodadas"></tbody>
+      </table>
+      <p>Cada mudança de condição ou detector abre uma linha nova. Acerto é aprovar a caixa boa e rejeitar a que tem defeito. As que ele manda conferir não contam como acerto.</p>
+    </section>
+  </main>
+  <script type="module" src="pagina.js"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8" />
+<title>Fotos de treino</title>
+<script type="importmap">{ "imports": { "three": "/esteira/lib/three.module.js" } }</script>
+<script type="module">
+  import * as THREE from "three";
+  import { Mundo, Sensor, prepararRenderizador, ESTADOS, LUGARES, VISAO } from "/esteira/mundo.js";
+
+  const renderizador = prepararRenderizador(new THREE.WebGLRenderer());
+  const mundo = new Mundo();
+  const sensor = new Sensor(renderizador);
+  const tela = Object.assign(document.createElement("canvas"), { width: VISAO.largura, height: VISAO.altura });
+  const pincel = tela.getContext("2d");
+  const entre = (a, b) => a + Math.random() * (b - a);
+  const um = (lista) => lista[Math.floor(Math.random() * lista.length)];
+
+  window.sortear = () => {
+    for (const c of [...mundo.caixas]) mundo.remover(c);
+    const comum = Math.random() < 0.5;
+    const { materiais } = mundo;
+    materiais.caixa.color.set(comum ? "#c8362f" : um(["#2b5fa8", "#e0a11b", "#2e8b57", "#3a3f45", "#d9d5cb", "#c8362f"]));
+    materiais.tampa.color.set(comum ? "#1f5fae" : um(["#d43a2f", "#2e8b57", "#1f5fae", "#e6b325", "#e8e8e8", "#7a3fa0"]));
+    materiais.garrafa.color.set(um(["#f4f2ea", "#ffffff", "#e9e4d2"]));
+    materiais.lona.color.setHSL(Math.random(), 0.1, entre(0.6, 1));
+    mundo.lona.offset.x = Math.random();
+    mundo.sol.position.set(entre(-8, 8), entre(9, 14), entre(-2, 8));
+    mundo.sol.intensity = entre(1.2, 3);
+    mundo.ceu.intensity = entre(1, 2.1);
+    mundo.mirar(entre(-0.25, 0.25), entre(-0.3, 0.3), entre(-0.3, 0.3));
+    let x = entre(-8, -3);
+    const defeito = um([0, 0.15, 0.4, 0.7]);
+    while (x < 7) {
+      if (Math.random() < 0.9) {
+        mundo.criarCaixa(x, Array.from({ length: LUGARES }, () => (Math.random() < defeito ? um(ESTADOS.slice(1)) : "garrafa")));
+      }
+      x += entre(3.8, 5.5);
+    }
+    const luz = Math.random() < 0.4 ? entre(0.12, 0.6) : entre(0.7, 1.15);
+    pincel.putImageData(sensor.fotografar(mundo, { luz, borrao: Math.random() < 0.5 ? entre(0, 14) : 0, ruido: entre(0, 6) }), 0, 0);
+    return { foto: tela.toDataURL("image/png"), objetos: mundo.gabarito() };
+  };
+  document.body.dataset.pronto = "sim";
+</script>
+</html>

@@ -29,6 +29,58 @@ python manage.py baixar_modelo
 
 Cada foto nova leva uns 6 segundos em um processador de 4 núcleos. Depois disso, mudar a quantidade ou tocar em outro item responde na hora.
 
+## Na esteira de produção
+
+O segundo modo é uma linha inteira simulada em 3D. Uma câmera olha de cima, um detector acha caixas, garrafas, garrafas sem tampa e lugares vazios, e a caixa com defeito é empurrada para fora.
+
+![Esteira com caixas de leite, imagem da câmera e placar](docs/esteira.png)
+
+Com o servidor ligado, abra http://127.0.0.1:8000/static/esteira/index.html. Ele também roda sem Python nenhum por trás, só como página:
+
+```bash
+python -m http.server -d esteira
+```
+
+Tire tampas e garrafas com um toque, apague a luz, acelere a esteira e troque de detector. O detector roda no seu navegador, sem servidor.
+
+### Como decide
+
+1. **Detectar.** Uma rede pequena, treinada do zero para este projeto, lê cada quadro em 320x192. A completa tem 69 mil parâmetros (292 KB) e a mini tem 14 mil (73 KB).
+2. **Rastrear.** Cada caixa ganha um número e é seguida de quadro em quadro, mesmo se sumir por alguns.
+3. **Votar.** Cada quadro dá um voto por lugar da caixa, com peso pela confiança.
+4. **Decidir na linha branca.** Aprovada, rejeitada ou, se os votos não bastam, separada para uma pessoa conferir.
+
+### Quanto acerta
+
+120 caixas novas em cada linha, metade com defeito, em média. O gabarito vem da própria simulação.
+
+| Condição | Detector | Decisões certas | Para conferir | Defeito aprovado | Boa rejeitada |
+| --- | --- | --- | --- | --- | --- |
+| Normal | completo | 120 | 0 | 0 | 0 |
+| Normal | mini | 120 | 0 | 0 | 0 |
+| Esteira rápida | completo | 120 | 0 | 0 | 0 |
+| Esteira rápida | mini | 120 | 0 | 0 | 0 |
+| Luz fraca | completo | 120 | 0 | 0 | 0 |
+| Luz fraca | mini | 120 | 0 | 0 | 0 |
+| Rápida no escuro | completo | 119 | 1 | 0 | 0 |
+| Rápida no escuro | mini | 115 | 5 | 0 | 0 |
+
+Decidindo com uma foto só, sem rastreio, a condição rápida no escuro deixou passar caixas com defeito: 2 com o detector completo e 3 com o mini. As caixas sorteadas não são as mesmas nos dois casos, e a diferença é pequena para 120 caixas.
+
+**O limite desses números:** o treino e o teste vêm do mesmo simulador. Eles mostram que o sistema funciona de ponta a ponta, não que acertaria tudo numa fábrica. Para uma linha real, seria preciso fotografar a linha e treinar de novo com essas fotos.
+
+### Treinar e medir de novo
+
+Precisa de Node, e de PyTorch e ONNX só para treinar.
+
+```bash
+cd ferramentas/treino && npm install && npx playwright install chromium
+node gerar.js fotos 7000
+node gerar.js prova 600
+python treinar.py fotos prova --tamanho normal --passos 2500
+node medir.js 120
+```
+
 ## Usar pela API
 
 ```bash
@@ -68,7 +120,7 @@ As listas `itens` e `vazios` foram encurtadas aqui; elas trazem uma caixa por it
 3. **Achar os iguais.** Os objetos são comparados pela aparência, descontando a média da foto. O corte fica onde a semelhança cai de repente.
 4. **Montar a grade.** Linhas e colunas são descobertas de vizinho em vizinho e ajustadas por homografia, o que funciona em foto tirada de lado. Célula sem item é lugar vazio.
 
-O código está em `visao/` (motor, sem Django) e `web/` (página e API).
+O código está em `visao/` (motor, sem Django), `web/` (página e API) e `esteira/` (linha de produção).
 
 ## Quanto acerta
 
@@ -92,10 +144,12 @@ Quando erra, costuma ser por contar um encaixe vazio como se fosse item, em caix
 
 ```bash
 python manage.py test
+node --test testes/rastreio.test.mjs
 ```
 
 ## Créditos
 
 - Modelo: OWLv2, Google, licença Apache 2.0, na [versão ONNX](https://huggingface.co/onnx-community/owlv2-base-patch16-ensemble-ONNX) da onnx-community.
 - Fotos: [cupcakes](https://www.flickr.com/photos/johnjack/4264107233) de Random McRandomhead (recortada), [ovos](https://www.flickr.com/photos/blue_velcro/5825603533) de blue velcro e [bagels](https://www.flickr.com/photos/88526923@N00/1317485198) de benstein, todas [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). As de leite e latas foram geradas em 3D para este projeto.
+- Esteira: [three.js](https://threejs.org) e [ONNX Runtime Web](https://onnxruntime.ai), licença MIT. A ideia de comparar detectores ao vivo numa cena 3D veio do [SceneBench](https://github.com/admineral/SceneBench); o código, o detector e as imagens daqui são próprios.
 - Fonte: Barlow, licença OFL.

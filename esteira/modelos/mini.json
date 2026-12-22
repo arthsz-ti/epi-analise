@@ -1,0 +1,22 @@
+{
+ "caixa": {
+  "achou": 100.0,
+  "acertou": 99.8,
+  "total": 811
+ },
+ "garrafa": {
+  "achou": 99.9,
+  "acertou": 99.9,
+  "total": 3718
+ },
+ "sem tampa": {
+  "achou": 99.8,
+  "acertou": 99.9,
+  "total": 817
+ },
+ "vazio": {
+  "achou": 98.8,
+  "acertou": 99.7,
+  "total": 867
+ }
+}

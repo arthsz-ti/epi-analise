@@ -39,5 +39,6 @@ LANGUAGE_CODE = "pt-br"
 TIME_ZONE = "America/Sao_Paulo"
 USE_TZ = True
 STATIC_URL = "static/"
+STATICFILES_DIRS = [("esteira", BASE_DIR / "esteira")]
 STATIC_ROOT = BASE_DIR / "estaticos"
 X_FRAME_OPTIONS = "DENY"

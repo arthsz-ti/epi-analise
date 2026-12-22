@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8" />
+<title>Medição</title>
+<script type="importmap">{ "imports": { "three": "/esteira/lib/three.module.js" } }</script>
+<script type="module">
+  import * as THREE from "three";
+  import * as ort from "/esteira/lib/ort.wasm.bundle.min.mjs";
+  import { Mundo, Sensor, prepararRenderizador, lugar, LUGARES } from "/esteira/mundo.js";
+  import { Rastreador } from "/esteira/rastreio.js";
+  import { lerMapa } from "/esteira/leitura.js";
+
+  ort.env.wasm.wasmPaths = { wasm: "/esteira/lib/ort-wasm-simd-threaded.wasm" };
+  ort.env.wasm.numThreads = 1;
+  const LINHA = 1.7;
+  const QUADRO = 1 / 20;
+  const sensor = new Sensor(prepararRenderizador(new THREE.WebGLRenderer()));
+
+  // Passa caixas pela esteira e compara cada decisão com a verdade.
+  // umQuadro: ignora o rastreio e decide só com a foto em que a caixa cruza o centro.
+  window.medir = async ({ modelo, velocidade, luz, caixas, umQuadro }) => {
+    const sessao = await ort.InferenceSession.create(`/esteira/modelos/${modelo}.onnx`);
+    const mundo = new Mundo();
+    const r = { caixas: 0, boasAprovadas: 0, ruinsRejeitadas: 0, conferir: 0, boasRejeitadas: 0, ruinsAprovadas: 0, exatas: 0, ms: 0, quadros: 0 };
+    const fechar = (c, veredito) => {
+      c.feita = true;
+      r.caixas++;
+      const boa = c.estados.every((e) => e === "garrafa");
+      if (veredito.situacao === "conferir") r.conferir++;
+      else if (veredito.situacao === "aprovada") r[boa ? "boasAprovadas" : "ruinsAprovadas"]++;
+      else r[boa ? "boasRejeitadas" : "ruinsRejeitadas"]++;
+      if (veredito.lugares.every((l, i) => l.classe === ["", "garrafa", "sem tampa", "vazio"].indexOf(c.estados[i]))) r.exatas++;
+    };
+    const semLeitura = { situacao: "conferir", lugares: Array(LUGARES).fill({ classe: null }) };
+    const maisPerto = (x) => mundo.caixas.filter((c) => !c.feita).sort((a, b) => Math.abs(a.grupo.position.x - x) - Math.abs(b.grupo.position.x - x))[0];
+    const rastreador = new Rastreador({
+      paraEsteira: (...p) => mundo.paraEsteira(...p), lugar, lugares: LUGARES, linha: LINHA,
+      avisar(tipo, t) {
+        if (tipo !== "decisao" || umQuadro) return;
+        const c = maisPerto(LINHA);
+        if (c && Math.abs(c.grupo.position.x - LINHA) < 2.2) fechar(c, t.veredito);
+      },
+    });
+    let proxima = 0;
+    let momento = 0;
+    while (r.caixas < caixas) {
+      const passo = velocidade * QUADRO;
+      momento += QUADRO;
+      if ((proxima -= passo) <= 0) {
+        const estados = Array(LUGARES).fill("garrafa");
+        if (Math.random() < 0.5) estados[Math.floor(Math.random() * LUGARES)] = Math.random() < 0.5 ? "vazio" : "sem tampa";
+        mundo.criarCaixa(-7, estados);
+        proxima = 4.5 + Math.random() * 1.5;
+      }
+      for (const c of [...mundo.caixas]) {
+        const antes = c.grupo.position.x;
+        c.grupo.position.x += passo;
+        c.noCentro = antes < 0 && c.grupo.position.x >= 0;
+        if (c.grupo.position.x > LINHA + 2.2 && !c.feita) fechar(c, semLeitura);
+        if (c.grupo.position.x > 8) mundo.remover(c);
+      }
+      if (umQuadro && !mundo.caixas.some((k) => k.noCentro)) continue;
+      const { data, width: l, height: a } = sensor.fotografar(mundo, { luz, borrao: (velocidade * 40 * (luz < 0.3 ? 1.6 : 1)) / 60, ruido: 1.5 });
+      const inicio = performance.now();
+      const foto = new Float32Array(l * a * 3);
+      for (let i = 0; i < l * a; i++) for (let c = 0; c < 3; c++) foto[c * l * a + i] = data[i * 4 + c];
+      const objetos = lerMapa((await sessao.run({ foto: new ort.Tensor("float32", foto, [1, 3, a, l]) })).mapa.data);
+      r.ms += performance.now() - inicio;
+      r.quadros++;
+      if (umQuadro) {
+        const c = mundo.caixas.find((k) => k.noCentro);
+        const so = new Rastreador({ paraEsteira: (...p) => mundo.paraEsteira(...p), lugar, lugares: LUGARES, linha: 99 });
+        so.atualizar(objetos, 0, 0);
+        const t = so.trilhas.sort((p, q) => Math.abs(p.x - c.grupo.position.x) - Math.abs(q.x - c.grupo.position.x))[0];
+        if (t) for (const l of t.lugares) l.vistas *= 2;
+        fechar(c, t && Math.abs(t.x - c.grupo.position.x) < 1.5 ? so.julgar(t) : semLeitura);
+      } else rastreador.atualizar(objetos, momento, velocidade);
+    }
+    r.ms = Math.round((10 * r.ms) / r.quadros) / 10;
+    return r;
+  };
+  document.body.dataset.pronto = "sim";
+</script>
+</html>

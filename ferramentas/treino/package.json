@@ -1,0 +1,11 @@
+{
+  "name": "treino",
+  "private": true,
+  "type": "module",
+  "description": "Gera as fotos de treino da esteira e mede os acertos do sistema completo",
+  "scripts": {
+    "fotos": "node gerar.js",
+    "medir": "node medir.js"
+  },
+  "devDependencies": { "playwright": "^1.50.0" }
+}
