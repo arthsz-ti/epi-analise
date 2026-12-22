@@ -183,3 +183,12 @@ node --test testes/*.test.mjs
 - Fotos: [cupcakes](https://www.flickr.com/photos/johnjack/4264107233) de Random McRandomhead (recortada), [ovos](https://www.flickr.com/photos/blue_velcro/5825603533) de blue velcro e [bagels](https://www.flickr.com/photos/88526923@N00/1317485198) de benstein, todas [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). As de leite e latas foram geradas em 3D para este projeto.
 - Esteira: [three.js](https://threejs.org) e [ONNX Runtime Web](https://onnxruntime.ai), licença MIT. A ideia de comparar detectores ao vivo numa cena 3D veio do [SceneBench](https://github.com/admineral/SceneBench); o código, o detector e as imagens daqui são próprios.
 - Fonte: Barlow, licença OFL.
+
+---
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="esteira/assinatura-clara.svg">
+  <img src="esteira/assinatura.svg" alt="Arthur S." height="36">
+</picture>
+
+Feito por [Arthur Saraiva](https://github.com/arthsz-ti)
