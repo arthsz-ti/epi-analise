@@ -187,8 +187,8 @@ node --test testes/*.test.mjs
 ---
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="esteira/assinatura-clara.svg">
-  <img src="esteira/assinatura.svg" alt="Arthur S." height="36">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assinatura-clara.svg">
+  <img src="docs/assinatura.svg" alt="Arthur S." height="36">
 </picture>
 
 Feito por [Arthur Saraiva](https://github.com/arthsz-ti)

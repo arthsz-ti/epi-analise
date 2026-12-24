@@ -90,9 +90,6 @@ main { max-width: 1320px; margin: 0 auto; padding: 0 20px 32px; display: grid; g
 .rodadas th:nth-child(n+3), .rodadas td:nth-child(n+3) { text-align: right; padding-right: 0; }
 .rodadas p { font-size: .93rem; color: var(--apagada); }
 
-.assina { max-width: 1320px; margin: 0 auto; padding: 0 20px 28px; }
-.assina a { display: inline-flex; align-items: center; gap: 14px; min-height: 44px; color: var(--tinta); text-decoration: none; }
-.assina a:hover { text-decoration: underline; }
 
 @media (max-width: 1000px) { main { grid-template-columns: 1fr 1fr; } .camera, .eventos, .rodadas { grid-column: 1 / -1; } }
 @media (max-width: 640px) {
