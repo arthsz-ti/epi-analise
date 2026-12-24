@@ -143,12 +143,8 @@ button, input { font: inherit; color: inherit; }
 .texto dd { margin: 0 0 8px; }
 .texto code { padding: 1px 5px; border-radius: 4px; background: #e2e8f0; font-size: .9em; }
 
-.assina { max-width: 1240px; margin: 0 auto; padding: 0 24px 28px; }
-.assina a { display: inline-flex; align-items: center; gap: 14px; min-height: 44px; color: var(--tinta); text-decoration: none; }
-.assina a:hover { text-decoration: underline; }
 
 @media (max-width: 860px) {
-  .assina { padding: 0 16px 24px; }
   .barra div { padding: 0 16px; }
   .barra nav { margin-left: -12px; }
   .historico, .texto { padding: 16px 16px 32px; }
